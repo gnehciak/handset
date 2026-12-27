@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handset</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M6 3.5l12.5 10.6-5.7.6 3.2 6-2.5 1.3-3.1-6.1L6 19.6z"/></symbol>
+  <symbol id="i-slides" viewBox="0 0 24 24"><path d="M3 4.5h18M4.5 4.5v11h15v-11M12 15.5v3M8.5 21l3.5-2.5 3.5 2.5"/></symbol>
+  <symbol id="i-media" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.3v7.4l6-3.7z"/></symbol>
+  <symbol id="i-keys" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6.3 9.5h.01M10.1 9.5h.01M13.9 9.5h.01M17.7 9.5h.01M6.3 12.3h.01M10.1 12.3h.01M13.9 12.3h.01M17.7 12.3h.01M8.5 15.3h7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 4.5L7.5 12l7.5 7.5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path class="f" d="M7 4.5v15L19.5 12z"/></symbol>
+  <symbol id="i-playpause" viewBox="0 0 24 24"><path class="f" d="M3 5.5v13L12.5 12z"/><path d="M16 6v12M20.5 6v12" stroke-width="2.6"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path class="f" d="M19.5 5.5v13L8 12z"/><path d="M5 5.5v13" stroke-width="2.4"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path class="f" d="M4.5 5.5v13L16 12z"/><path d="M19 5.5v13" stroke-width="2.4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path class="f" d="M11.5 6v12L3 12zM21 6v12l-8.5-6z"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path class="f" d="M12.5 6v12l8.5-6zM3 6v12l8.5-6z"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-voldown" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a4 4 0 010 5"/></symbol>
+  <symbol id="i-volup" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9.5a4 4 0 010 5M18 6.8a8 8 0 010 10.4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 5v5h5M5.5 10a7.5 7.5 0 11-1 4"/></symbol>
+</svg>
+
+<div id="app" data-tab="pad">
+  <header>
+    <span id="dot"></span><span id="mac">Handset</span>
+    <button id="gear" class="plain" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+  </header>
+
+  <main>
+    <section id="tab-pad">
+      <div id="pad" class="surface" aria-label="Trackpad"></div>
+      <div id="clicks">
+        <button data-mouse="0" aria-label="Left click"></button>
+        <button data-mouse="1" aria-label="Right click"></button>
+        <button id="kb" aria-label="Keyboard"><svg><use href="#i-keys"/></svg></button>
+      </div>
+      <div id="keys">
+        <button data-key="escape">esc</button><button data-key="tab">tab</button>
+        <button data-mod="s" aria-label="Shift">⇧</button><button data-mod="c" aria-label="Control">⌃</button><button data-mod="o" aria-label="Option">⌥</button><button data-mod="m" aria-label="Command">⌘</button>
+        <button data-key="left" data-repeat aria-label="Left">←</button><button data-key="down" data-repeat aria-label="Down">↓</button><button data-key="up" data-repeat aria-label="Up">↑</button><button data-key="right" data-repeat aria-label="Right">→</button>
+      </div>
+      <textarea id="text" aria-label="Typing" autocapitalize="off" autocomplete="off" spellcheck="false" rows="1"></textarea>
+    </section>
+
+    <section id="tab-slides">
+      <div class="row">
+        <button id="time">0:00</button>
+        <button id="reset" aria-label="Reset timer"><svg><use href="#i-reset"/></svg></button>
+      </div>
+      <div class="row">
+        <button data-slide="play">Play</button>
+        <button data-slide="black">Black</button>
+        <button data-slide="end">End</button>
+      </div>
+      <div id="laser" class="surface">Laser</div>
+      <div class="row big">
+        <button data-slide="prev" aria-label="Previous"><svg><use href="#i-left"/></svg></button>
+        <button data-slide="next" class="main" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+      </div>
+    </section>
+
+    <section id="tab-media">
+      <button data-media="play" class="main" id="playpause" aria-label="Play or pause"><svg><use href="#i-playpause"/></svg></button>
+      <div class="row">
+        <button data-media="prev" aria-label="Previous track"><svg><use href="#i-prev"/></svg></button>
+        <button data-media="next" aria-label="Next track"><svg><use href="#i-next"/></svg></button>
+      </div>
+      <div class="row">
+        <button data-key="left" data-repeat aria-label="Skip back"><svg><use href="#i-back"/></svg></button>
+        <button data-key="f" aria-label="Full screen"><svg><use href="#i-full"/></svg></button>
+        <button data-key="right" data-repeat aria-label="Skip forward"><svg><use href="#i-fwd"/></svg></button>
+      </div>
+      <div class="row">
+        <button data-media="mute" aria-label="Mute"><svg><use href="#i-mute"/></svg></button>
+        <button data-media="voldown" data-repeat aria-label="Volume down"><svg><use href="#i-voldown"/></svg></button>
+        <button data-media="volup" data-repeat aria-label="Volume up"><svg><use href="#i-volup"/></svg></button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="pad"><svg><use href="#i-pad"/></svg>Trackpad</button>
+    <button data-tab="slides"><svg><use href="#i-slides"/></svg>Slides</button>
+    <button data-tab="media"><svg><use href="#i-media"/></svg>Media</button>
+  </nav>
+
+  <div id="cover"><p id="why">Connecting</p><button id="again">Try Again</button></div>
+</div>
+
+<div id="sheet" hidden>
+  <div id="panel" role="dialog" aria-label="Settings">
+    <label>Tracking<input type="range" data-set="tracking" min="0.4" max="2.4" step="0.1"></label>
+    <label>Scrolling<input type="range" data-set="scrolling" min="0.4" max="2.4" step="0.1"></label>
+    <label>Natural scrolling<input type="checkbox" data-set="natural"></label>
+    <label>Tap to click<input type="checkbox" data-set="tap"></label>
+    <label>Autocorrect<input type="checkbox" data-set="autocorrect"></label>
+    <label>Keep screen on<input type="checkbox" data-set="awake"></label>
+    <button id="done">Done</button>
+  </div>
+</div>
+<script src="/secure.js"></script>
+<script src="/awake.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
