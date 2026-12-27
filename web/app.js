@@ -9,7 +9,7 @@ const buzz = (ms = 8) => { if (navigator.vibrate) navigator.vibrate(ms); };
 
 const Link = (() => {
   const enc = new TextEncoder(), dec = new TextDecoder();
-  let ws, sendKey, readKey, sent = 0, read = 0, live = false, timer, wait = 300, heard = 0, tries = 0;
+  let ws, sendKey, readKey, sent = 0, read = 0, live = false, timer, wait = 300, heard = 0, tries = 0, pinged = 0, rtt = 0, freeze = 0, frameAt = 0, touching = false;
 
   function secret() {
     let k = location.hash.slice(1);
@@ -47,7 +47,9 @@ const Link = (() => {
       if (!plain) return sock.close();
       heard = Date.now();
       const m = JSON.parse(dec.decode(plain));
-      if (m.t === "hello") { clearTimeout(slow); live = true; wait = 300; tries = 0; $("#mac").textContent = m.mac; show(""); }
+      if (m.t === "pong" && pinged) { rtt = Math.max(rtt, Date.now() - pinged); pinged = 0; }
+      if (m.t === "hello") {
+        pinged = 0; clearTimeout(slow); live = true; wait = 300; tries = 0; $("#mac").textContent = m.mac; show(""); }
       if (m.settings) apply(m.settings);
     };
     sock.onclose = (e) => {
@@ -65,13 +67,21 @@ const Link = (() => {
   setInterval(() => {
     if (!live || document.hidden) return;
     if (Date.now() - heard > 6500) { ws.onclose = null; ws.close(); return lost(); }
-    api.send("ping");
+    ping();
   }, 2000);
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) letGo(); else if (!live) { wait = 300; open(); } else { heard = Date.now() - 4500; api.send("ping"); }
+    if (document.hidden) letGo(); else if (!live) { wait = 300; open(); } else { heard = Date.now() - 4500; pinged = 0; ping(); }
   });
   addEventListener("pageshow", (e) => { if (e.persisted) open(); });
   addEventListener("hashchange", open);
+
+  // While a finger is down, time the round trip and the page itself. A slow second is reported to the Mac's log.
+  const frame = (t) => { if (!touching) { frameAt = 0; return; } if (frameAt) freeze = Math.max(freeze, t - frameAt); frameAt = t; requestAnimationFrame(frame); };
+  document.addEventListener("touchstart", () => { if (!touching) { touching = true; requestAnimationFrame(frame); } }, { capture: true, passive: true });
+  for (const k of ["touchend", "touchcancel"]) document.addEventListener(k, (e) => { if (!e.touches.length) touching = false; }, { capture: true, passive: true });
+  const ping = () => { if (!pinged) pinged = Date.now(); api.send("ping"); };
+  setInterval(() => { if (live && touching && !pinged) ping(); }, 200);
+  setInterval(() => { if (live && (rtt > 60 || freeze > 50)) api.send("lag", Math.round(rtt), Math.round(freeze)); rtt = freeze = 0; }, 1000);
 
   const api = { open, send(...m) { if (live && ws.readyState === 1) ws.send(Secure.seal(sendKey, sent++, enc.encode(JSON.stringify(m)))); } };
   return api;
@@ -300,7 +310,7 @@ function stayAwake() {
   if (!film) {
     film = document.createElement("video");
     film.setAttribute("playsinline", ""); film.title = "Handset"; film.src = AWAKE;
-    film.addEventListener("timeupdate", () => { if (film.currentTime > 4) film.currentTime = Math.random(); });
+    film.loop = true;
   }
   if (film.paused) film.play().catch(() => {});
 }

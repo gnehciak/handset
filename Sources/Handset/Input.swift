@@ -35,6 +35,7 @@ final class Input {
         case "g": swipe(str(1))
         case "a": media(str(1))
         case "p": slides(str(1))
+        case "lag": Lag.note(rtt: num(1), frame: num(2))
         case "l":
             laserOwner = num(1) == 1 ? client : nil
             laser.show(num(1) == 1)
@@ -72,15 +73,47 @@ final class Input {
     }
 
     private func sync() {
-        guard !Input.dry, let now = CGEvent(source: nil)?.location else { return }
-        if abs(now.x - point.x) > 1.5 || abs(now.y - point.y) > 1.5 { point = now }
+        // Right after a move macOS still reports the old position, and believing it throws the move away.
+        // So ask only after a pause, in case the Mac's own mouse has moved the pointer since.
+        guard !Input.dry, Date().timeIntervalSince(lastMove) > 0.25, let now = CGEvent(source: nil)?.location else { return }
+        point = now
     }
 
     private func move(_ dx: Double, _ dy: Double, ms: Double) {
         stopMomentum()
-        sync()
         let g = gain(dx, dy, ms: ms)
-        let to = Screens.clamp(CGPoint(x: point.x + dx * g, y: point.y + dy * g), from: point)
+        owedX += dx * g; owedY += dy * g
+        guard glide == nil else { return }
+        let t = DispatchSource.makeTimerSource(queue: Server.queue)
+        t.schedule(deadline: .now(), repeating: .milliseconds(8), leeway: .milliseconds(1))
+        t.setEventHandler { [weak self] in self?.pay() }
+        glide = t
+        t.resume()
+    }
+
+    // Movement still to be shown. Most of it goes out on each tick, so steady movement feels immediate
+    // and a bunch that was held up on the network glides instead of jumping.
+    private var owedX = 0.0, owedY = 0.0, idleTicks = 0
+    private var glide: DispatchSourceTimer?
+    private var lastMove = Date.distantPast
+
+    private func pay(all: Bool = false) {
+        guard owedX != 0 || owedY != 0 else {
+            idleTicks += 1
+            if idleTicks > 12 { glide?.cancel(); glide = nil; idleTicks = 0 }
+            return
+        }
+        idleTicks = 0
+        let part = all || hypot(owedX, owedY) < 3 ? 1 : 0.6
+        let dx = owedX * part, dy = owedY * part
+        owedX -= dx; owedY -= dy
+        step(dx, dy)
+    }
+
+    private func step(_ dx: Double, _ dy: Double) {
+        sync()
+        lastMove = Date()
+        let to = Screens.clamp(CGPoint(x: point.x + dx, y: point.y + dy), from: point)
         let button = held.keys.min()
         let type: CGEventType = button == 0 ? .leftMouseDragged : button == 1 ? .rightMouseDragged : button != nil ? .otherMouseDragged : .mouseMoved
         let e = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: to, mouseButton: CGMouseButton(rawValue: UInt32(button ?? 0))!)
@@ -88,12 +121,13 @@ final class Input {
         e?.setIntegerValueField(.mouseEventDeltaY, value: Int64((to.y - point.y).rounded()))
         if button != nil { e?.setIntegerValueField(.mouseEventClickState, value: Int64(clickCount)) }
         point = to
-        post(e, "\(button == nil ? "move" : "drag") \(Int((dx * g).rounded())) \(Int((dy * g).rounded()))")
+        post(e, "\(button == nil ? "move" : "drag") \(Int(dx.rounded())) \(Int(dy.rounded()))")
     }
 
     private func down(_ b: Int, single: Bool, mods: String, _ client: Client) {
         guard (0...2).contains(b), held[b] == nil else { return }
         stopMomentum()
+        pay(all: true)
         sync()
         let quick = Date().timeIntervalSince(lastDown) < NSEvent.doubleClickInterval
         let near = hypot(point.x - lastDownAt.x, point.y - lastDownAt.y) < 6
@@ -104,7 +138,9 @@ final class Input {
     }
 
     private func up(_ b: Int) {
-        guard held.removeValue(forKey: b) != nil else { return }
+        guard held[b] != nil else { return }
+        pay(all: true)                       // while still held, so it ends as a drag
+        held[b] = nil
         sync()
         button(b, false, [])
     }
@@ -303,5 +339,18 @@ enum Screens {
         if all.contains(where: { $0.contains(p) }) { return p }
         guard let r = all.first(where: { $0.contains(from) }) ?? all.first else { return p }
         return CGPoint(x: min(max(p.x, r.minX), r.maxX - 1), y: min(max(p.y, r.minY), r.maxY - 1))
+    }
+}
+
+/// Slow moments, as the phone saw them, in ~/Library/Logs/Handset.log. Timings only.
+enum Lag {
+    private static let url = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Logs/Handset.log")
+
+    static func note(rtt: Double, frame: Double) {
+        guard !Input.dry else { return }
+        let line = Data("\(ISO8601DateFormatter().string(from: Date())) round trip \(Int(rtt)) ms, longest page freeze \(Int(frame)) ms\n".utf8)
+        let size = (try? FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int) ?? 0
+        if size < 500_000, let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line); try? h.close() }
+        else { try? line.write(to: url) }
     }
 }

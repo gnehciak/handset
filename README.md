@@ -21,6 +21,8 @@ Trackpad: tap to click, two fingers to scroll, two-finger tap to right-click, pi
 
 `./release.sh [version]` publishes a new version.
 
+Slow moments seen by the phone are timed in `~/Library/Logs/Handset.log`. `tests/lag.js` measures the installed app and moves the real pointer.
+
 Tests: `node tests/secure.test.js`, and `node tests/e2e.js pad|keys|rest` (side by side; see its header). They use `HANDSET_DRY=1`, which prints events instead of posting them.
 
 MIT licence.
