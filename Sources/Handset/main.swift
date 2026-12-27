@@ -84,6 +84,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
     var window: NSWindow?
     var activity: NSObjectProtocol?
     let monitor = NWPathMonitor()
+    let updater = Updater()
+    var installed = false
 
     func applicationDidFinishLaunching(_ n: Notification) {
         Prefs.load()
@@ -125,11 +127,30 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.checkTrust() }
         // Opened at login it stays quiet; opened by hand, or not set up yet, it shows the code.
         let atLogin = NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
-        if !Input.dry && (!atLogin || !model.trusted) { connect() }
+        let quiet = atLogin || CommandLine.arguments.contains("--quiet")
+        if !Input.dry && (!quiet || !model.trusted) { connect() }
+        if !Input.dry {
+            updater.start()
+            Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in self?.updateIfIdle() }
+        }
         if let out = ProcessInfo.processInfo.environment["HANDSET_WINDOWSHOT"] { shoot(out) }
     }
 
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { connect(); return false }
+
+    func applicationWillTerminate(_ n: Notification) {
+        if !installed && !Input.dry { _ = updater.install() }
+    }
+
+    /// A downloaded update goes in while no phone is connected and the window is closed.
+    private func updateIfIdle() {
+        guard updater.hasUpdate, model.phones.isEmpty, window == nil, updater.install() else { return }
+        installed = true
+        updater.relaunchAfterExit(args: ["--quiet"])
+        NSApp.terminate(nil)
+    }
+
+    @objc func checkForUpdates() { updater.check { [weak self] in self?.updateIfIdle() } }
 
     private func checkTrust() {
         let now = AXIsProcessTrusted()
@@ -169,6 +190,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelega
         menu.addItem(.separator())
         add("Open at Login", #selector(toggleLogin)).state = SMAppService.mainApp.status == .enabled ? .on : .off
         menu.addItem(.separator())
+        menu.addItem(withTitle: "Handset \(appVersion)" + (updater.status.isEmpty ? "" : " (\(updater.status))"), action: nil, keyEquivalent: "")
+        if updater.canUpdate { _ = add("Check for Updates", #selector(checkForUpdates)) }
         menu.addItem(withTitle: "Quit Handset", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
     }
 

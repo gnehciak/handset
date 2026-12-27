@@ -1,5 +1,5 @@
 // Runs the built app in dry mode and drives the page with real touch events.
-// PLAYWRIGHT=<path to playwright-core> SHOTS=<folder> node tests/e2e.js pad|keys|rest
+// PLAYWRIGHT=<path to playwright-core> CHROME=<path to Chrome> SHOTS=<folder> node tests/e2e.js pad|keys|rest
 // The parts are independent, each with its own app and port, so run them side by side.
 const { chromium } = require(process.env.PLAYWRIGHT), { spawn } = require("child_process"), path = require("path"), fs = require("fs"), net = require("net");
 const part = process.argv[2], port = 47850 + ["pad", "keys", "rest"].indexOf(part);
@@ -16,7 +16,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     for (let i = 0; i < 50 && !log.some((l) => l.startsWith("link http")); i++) await sleep(100);
     const link = log.find((l) => l.startsWith("link http")).slice(5).replace(/\/\/[^:]+/, "//127.0.0.1"); log = [];
-    browser = await chromium.launch({ executablePath: "/Users/lkc-mini/.local/bin/chrome-noclone" });
+    browser = await chromium.launch({ executablePath: process.env.CHROME });
     const open = async (url, o = {}) => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, ...o });
       const pg = await ctx.newPage(); pg.on("pageerror", (e) => { fail++; console.log("PAGE ERROR", e.message); });
